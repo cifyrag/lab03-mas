@@ -1,0 +1,209 @@
+{
+  "state": {
+    "solo": {
+      "dfd": {
+        "elements": [
+          {
+            "id": "N1",
+            "name": "Співробітник",
+            "kind": "external_entity"
+          },
+          {
+            "id": "N2",
+            "name": "Корпоративний месенджер",
+            "kind": "process"
+          },
+          {
+            "id": "N3",
+            "name": "Бот підтримки на LLM",
+            "kind": "process"
+          },
+          {
+            "id": "N4",
+            "name": "База знань компанії",
+            "kind": "data_store"
+          },
+          {
+            "id": "N5",
+            "name": "Система обліку заявок API",
+            "kind": "process"
+          }
+        ],
+        "flows": [
+          {
+            "id": "F1",
+            "source": "N1",
+            "target": "N2",
+            "data": "Питання співробітника",
+            "crosses_boundary": false
+          },
+          {
+            "id": "F2",
+            "source": "N2",
+            "target": "N3",
+            "data": "Текст запиту до бота",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F3",
+            "source": "N3",
+            "target": "N4",
+            "data": "Пошук по базі знань",
+            "crosses_boundary": false
+          },
+          {
+            "id": "F4",
+            "source": "N3",
+            "target": "N5",
+            "data": "Створення заявки",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F5",
+            "source": "N3",
+            "target": "N2",
+            "data": "Відповідь бота",
+            "crosses_boundary": true
+          }
+        ],
+        "trust_boundaries": [
+          "Периметр корпоративного месенджера та внутрішніх сервісів"
+        ],
+        "assumptions": [
+          "Месенджер та бот розташовані в різних довірених зонах мережі",
+          "API системи обліку заявок вимагає аутентифікації"
+        ]
+      },
+      "findings": [
+        {
+          "category": "Spoofing",
+          "applicable": true,
+          "reason": "Зловмисник може намагатися видати себе за легітимного співробітника в месенджері.",
+          "threats": [
+            {
+              "id": "S-1",
+              "category": "Spoofing",
+              "target": "F2",
+              "description": "Підробка ідентифікатора користувача в трафіку між месенджером та ботом."
+            }
+          ]
+        },
+        {
+          "category": "Tampering",
+          "applicable": true,
+          "reason": "Дані запитів до LLM або API заявок можуть бути змінені під час передачі мережею.",
+          "threats": [
+            {
+              "id": "T-1",
+              "category": "Tampering",
+              "target": "F4",
+              "description": "Модифікація параметрів заявки при виклику API облікової системи."
+            }
+          ]
+        },
+        {
+          "category": "Repudiation",
+          "applicable": true,
+          "reason": "Співробітник може заперечувати факт створення певної заявки через бота.",
+          "threats": [
+            {
+              "id": "R-1",
+              "category": "Repudiation",
+              "target": "N3",
+              "description": "Відсутність детальних незмінних логів подій створення заявки ботом від імені користувача."
+            }
+          ]
+        },
+        {
+          "category": "Information Disclosure",
+          "applicable": true,
+          "reason": "Бот може видати конфіденційну інформацію з бази знань сторонній особі.",
+          "threats": [
+            {
+              "id": "I-1",
+              "category": "Information Disclosure",
+              "target": "N4",
+              "description": "Прямий витік даних з бази знань через ін'єкцію промптів у запиті LLM."
+            }
+          ]
+        },
+        {
+          "category": "Denial of Service",
+          "applicable": true,
+          "reason": "Величезна кількість запитів до LLM або API може вивести систему з ладу.",
+          "threats": [
+            {
+              "id": "D-1",
+              "category": "Denial of Service",
+              "target": "N3",
+              "description": "Вичерпання ресурсів бота складними або масовими запитами."
+            }
+          ]
+        },
+        {
+          "category": "Elevation of Privilege",
+          "applicable": true,
+          "reason": "Бот виконує дії через API з правами, які можуть перевищувати права звичайного співробітника.",
+          "threats": [
+            {
+              "id": "E-1",
+              "category": "Elevation of Privilege",
+              "target": "N5",
+              "description": "Зловживання правами сервісного акаунта бота для створення заявок з підвищеним пріоритетом."
+            }
+          ]
+        }
+      ],
+      "mitigation_plan": {
+        "mitigations": [
+          {
+            "threat_id": "S-1",
+            "control": "Впровадити криптографічну перевірку підпису webhook-запитів від месенджера на боті.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "T-1",
+            "control": "Використовувати протокол TLS 1.3 для шифрування трафіку між ботом та API системи обліку.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "R-1",
+            "control": "Налаштувати захищений аудит-лог у сервісі бота з фіксацією часу, користувача та тексту запиту.",
+            "priority": "medium"
+          },
+          {
+            "threat_id": "I-1",
+            "control": "Застосувати фільтрацію та санітизацію вхідних промптів для запобігання LLM-ін'єкціям.",
+            "priority": "medium"
+          },
+          {
+            "threat_id": "D-1",
+            "control": "Впровадити обмеження кількості запитів (rate limiting) на рівні входу до бота.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "E-1",
+            "control": "Обмежити права сервісного токена бота в API системи обліку строго необхідними операціями.",
+            "priority": "high"
+          }
+        ]
+      }
+    }
+  },
+  "trace": [
+    {
+      "t": 6.44,
+      "author": "solo",
+      "node": "solo@1",
+      "route": null,
+      "text": "{\n  \"dfd\": {\n    \"elements\": [\n      {\n        \"id\": \"N1\",\n        \"name\": \"Співробітник\",\n        \"kind\": \"external_entity\"\n      },\n      {\n        \"id\": \"N2\",\n        \"name\": \"Корпоративний месенджер\",\n        \"kind\": \"process\"\n      },\n      {\n        \"id\": \"N3\",\n        \"name\": \"Бот підтримки н"
+    }
+  ],
+  "llm_calls": {
+    "solo": 1
+  },
+  "tokens": {
+    "solo": 1993
+  },
+  "seconds": 6.44
+}

@@ -1,0 +1,202 @@
+{
+  "state": {
+    "solo": {
+      "dfd": {
+        "elements": [
+          {
+            "id": "N1",
+            "name": "Розумний термостат",
+            "kind": "process"
+          },
+          {
+            "id": "N2",
+            "name": "Хмарний MQTT брокер",
+            "kind": "process"
+          },
+          {
+            "id": "N3",
+            "name": "Мобільний застосунок",
+            "kind": "external_entity"
+          },
+          {
+            "id": "N4",
+            "name": "Сервер оновлень",
+            "kind": "external_entity"
+          },
+          {
+            "id": "N5",
+            "name": "База даних телеметрії",
+            "kind": "data_store"
+          }
+        ],
+        "flows": [
+          {
+            "id": "F1",
+            "source": "N1",
+            "target": "N2",
+            "data": "Дані про температуру",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F2",
+            "source": "N3",
+            "target": "N2",
+            "data": "Команда зміни температури",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F3",
+            "source": "N1",
+            "target": "N4",
+            "data": "Запит прошивки",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F4",
+            "source": "N2",
+            "target": "N5",
+            "data": "Збереження телеметрії",
+            "crosses_boundary": false
+          }
+        ],
+        "trust_boundaries": [
+          "Зовнішня мережа / Хмарна інфраструктура"
+        ],
+        "assumptions": [
+          "Зв'язок між пристроєм та хмарою відбувається через Інтернет",
+          "Автентифікація пристроїв та додатків реалізована на рівні MQTT та API"
+        ]
+      },
+      "findings": [
+        {
+          "category": "Spoofing",
+          "applicable": true,
+          "reason": "Зловмисник може спробувати видати себе за законний пристрій або мобільний застосунок.",
+          "threats": [
+            {
+              "id": "S-1",
+              "category": "Spoofing",
+              "target": "F1",
+              "description": "Зловмисник відправляє підроблені дані температури від імені чужого термостата."
+            }
+          ]
+        },
+        {
+          "category": "Tampering",
+          "applicable": true,
+          "reason": "Дані, що передаються мережею, можуть бути перехоплені та модифіковані.",
+          "threats": [
+            {
+              "id": "T-1",
+              "category": "Tampering",
+              "target": "F3",
+              "description": "Зловмисник модифікує пакет з новою прошивкою під час її завантаження пристроєм."
+            }
+          ]
+        },
+        {
+          "category": "Repudiation",
+          "applicable": true,
+          "reason": "Користувач може заперечити факт надсилання команди зміни температури через мобільний додаток.",
+          "threats": [
+            {
+              "id": "R-1",
+              "category": "Repudiation",
+              "target": "F2",
+              "description": "Відсутність детальних логів дій користувача дозволяє заперечити зміну налаштувань."
+            }
+          ]
+        },
+        {
+          "category": "Information Disclosure",
+          "applicable": true,
+          "reason": "Конфіденційні дані про стан пристрою можуть бути викрадені під час передачі.",
+          "threats": [
+            {
+              "id": "I-1",
+              "category": "Information Disclosure",
+              "target": "F1",
+              "description": "Перехоплення трафіку телеметрії дозволяє отримати дані про режим життя користувача."
+            }
+          ]
+        },
+        {
+          "category": "Denial of Service",
+          "applicable": true,
+          "reason": "Мережеві сервіси та брокер можуть бути завалені надмірною кількістю запитів.",
+          "threats": [
+            {
+              "id": "D-1",
+              "category": "Denial of Service",
+              "target": "N2",
+              "description": "Атака типу SYN-flood або масовий спам MQTT-повідомленнями на брокер."
+            }
+          ]
+        },
+        {
+          "category": "Elevation of Privilege",
+          "applicable": true,
+          "reason": "Вразливості в обробці команд можуть дозволити виконати довічний код на пристрої.",
+          "threats": [
+            {
+              "id": "E-1",
+              "category": "Elevation of Privilege",
+              "target": "N1",
+              "description": "Використання шкідливої прошивки для отримання прав суперкористувача на термостаті."
+            }
+          ]
+        }
+      ],
+      "mitigation_plan": {
+        "mitigations": [
+          {
+            "threat_id": "S-1",
+            "control": "Впровадити двосторонню автентифікацію за допомогою сертифікатів X.509 для MQTT клієнтів на потоці F1.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "T-1",
+            "control": "Використовувати шифрування TLS та криптографічну перевірку контрольної суми (цифрового підпису) прошивки на потоці F3.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "R-1",
+            "control": "Зберігати захищені від редагування аудит-логи всіх подій зміни налаштувань у хмарному сховищі.",
+            "priority": "medium"
+          },
+          {
+            "threat_id": "I-1",
+            "control": "Застосувати обов'язкове шифрування каналу зв'язку (TLS 1.3) для всього MQTT трафіку на потоці F1.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "D-1",
+            "control": "Встановити обмеження кількості з'єднань та швидкості повідомлень (Rate Limiting) на рівні MQTT брокера N2.",
+            "priority": "medium"
+          },
+          {
+            "threat_id": "E-1",
+            "control": "Реалізувати перевірку криптографічного підпису прошивки перед її встановленням безпосередньо на мікроконтролері термостата N1.",
+            "priority": "high"
+          }
+        ]
+      }
+    }
+  },
+  "trace": [
+    {
+      "t": 7.49,
+      "author": "solo",
+      "node": "solo@1",
+      "route": null,
+      "text": "{\n  \"dfd\": {\n    \"elements\": [\n      {\n        \"id\": \"N1\",\n        \"name\": \"Розумний термостат\",\n        \"kind\": \"process\"\n      },\n      {\n        \"id\": \"N2\",\n        \"name\": \"Хмарний MQTT брокер\",\n        \"kind\": \"process\"\n      },\n      {\n        \"id\": \"N3\",\n        \"name\": \"Мобільний застосунок\""
+    }
+  ],
+  "llm_calls": {
+    "solo": 1
+  },
+  "tokens": {
+    "solo": 2006
+  },
+  "seconds": 7.49
+}

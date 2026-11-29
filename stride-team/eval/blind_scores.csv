@@ -1,0 +1,11 @@
+report,id,system,quality
+01.md,R1,solo,1
+02.md,R4,solo,2
+03.md,R2,solo,2
+04.md,R2,team,2
+05.md,R5,solo,1
+06.md,R3,solo,2
+07.md,R4,team,1
+08.md,R5,team,1
+09.md,R3,team,2
+10.md,R1,team,1

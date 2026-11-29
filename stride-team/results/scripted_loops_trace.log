@@ -1,0 +1,24 @@
+# ScriptedLlm: fix у dfd_check, retry у merge_threats, revise у gate
+author              node                    route
+stride_team         intake@1                ok
+dfd_builder         dfd_builder@1           -
+stride_team         dfd_check@1             fix
+dfd_builder         dfd_builder@2           -
+stride_team         dfd_check@2             ok
+finder_str          finder_str@1            -
+finder_ide          finder_ide@1            -
+stride_team         finders@1               -
+stride_team         merge_threats@1         retry
+finder_str          finder_str@2            -
+finder_ide          finder_ide@2            -
+stride_team         finders@2               -
+stride_team         merge_threats@2         ok
+mitigation_planner  mitigation_planner@1    -
+security_lead       security_lead@1         -
+stride_team         gate@1                  revise
+mitigation_planner  mitigation_planner@2    -
+security_lead       security_lead@2         -
+stride_team         gate@2                  publish
+stride_team         publish@1               -
+llm_calls: {'dfd_builder': 2, 'finder_str': 2, 'finder_ide': 2, 'mitigation_planner': 2, 'security_lead': 2}
+stop_reason: approved rounds: 2

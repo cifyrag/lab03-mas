@@ -1,0 +1,197 @@
+{
+  "state": {
+    "solo": {
+      "dfd": {
+        "elements": [
+          {
+            "id": "N1",
+            "name": "Пацієнт",
+            "kind": "external_entity"
+          },
+          {
+            "id": "N2",
+            "name": "Веб-застосунок",
+            "kind": "process"
+          },
+          {
+            "id": "N3",
+            "name": "База даних PostgreSQL",
+            "kind": "data_store"
+          },
+          {
+            "id": "N4",
+            "name": "Зовнішній SMS-шлюз",
+            "kind": "external_entity"
+          }
+        ],
+        "flows": [
+          {
+            "id": "F1",
+            "source": "N1",
+            "target": "N2",
+            "data": "Номер телефону та SMS-код",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F2",
+            "source": "N2",
+            "target": "N4",
+            "data": "Запит на відправку SMS",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F3",
+            "source": "N2",
+            "target": "N3",
+            "data": "Дані пацієнта та записи на прийом",
+            "crosses_boundary": false
+          },
+          {
+            "id": "F4",
+            "source": "N3",
+            "target": "N2",
+            "data": "Результати запитів до бази",
+            "crosses_boundary": false
+          }
+        ],
+        "trust_boundaries": [
+          "Зовнішня мережа Інтернет / Внутрішній периметр застосунку"
+        ],
+        "assumptions": [
+          "Зовнішній SMS-шлюз використовує захищений протокол HTTPS.",
+          "База даних PostgreSQL розміщена у захищеній внутрішній мережі."
+        ]
+      },
+      "findings": [
+        {
+          "category": "Spoofing",
+          "applicable": true,
+          "reason": "Зловмисник може намагатися підробити ідентичність пацієнта під час аутентифікації за номером телефону.",
+          "threats": [
+            {
+              "id": "S-1",
+              "category": "Spoofing",
+              "target": "F1",
+              "description": "Зловмисник перехоплює або підбирає SMS-код для входу в чужий обліковий запис пацієнта."
+            }
+          ]
+        },
+        {
+          "category": "Tampering",
+          "applicable": true,
+          "reason": "Дані під час передачі мережею або безпосередньо в базі даних можуть бути змінені несанкціоновано.",
+          "threats": [
+            {
+              "id": "T-1",
+              "category": "Tampering",
+              "target": "F3",
+              "description": "Зловмисник модифікує час прийому або дані запису в базі даних PostgreSQL."
+            }
+          ]
+        },
+        {
+          "category": "Repudiation",
+          "applicable": true,
+          "reason": "Без належного логування дій пацієнт може заперечувати факт створення запису на прийом.",
+          "threats": [
+            {
+              "id": "R-1",
+              "category": "Repudiation",
+              "target": "N2",
+              "description": "Пацієнт відмовляється від факту скасування або створення запису через відсутність аудиту в системі."
+            }
+          ]
+        },
+        {
+          "category": "Information Disclosure",
+          "applicable": true,
+          "reason": "Конфіденційні медичні дані та номери телефонів можуть бути розкриті через незахищені з'єднання або помилки доступу.",
+          "threats": [
+            {
+              "id": "I-1",
+              "category": "Information Disclosure",
+              "target": "F1",
+              "description": "Перехоплення персональних даних пацієнтів та SMS-кодів через незахищений канал зв'язку."
+            }
+          ]
+        },
+        {
+          "category": "Denial of Service",
+          "applicable": true,
+          "reason": "Застосунок та зовнішні сервіси можуть бути недоступні через надмірну кількість запитів.",
+          "threats": [
+            {
+              "id": "D-1",
+              "category": "Denial of Service",
+              "target": "N2",
+              "description": "Атака типу DoS на веб-застосунок шляхом масової генерації запитів на відправку SMS-кодів."
+            }
+          ]
+        },
+        {
+          "category": "Elevation of Privilege",
+          "applicable": true,
+          "reason": "Помилки у контролі доступу можуть дозволити звичайному пацієнту отримати права адміністратора.",
+          "threats": [
+            {
+              "id": "E-1",
+              "category": "Elevation of Privilege",
+              "target": "N2",
+              "description": "Ескалація привілеїв через уразливості контролю доступу до функцій управління записами лікарів."
+            }
+          ]
+        }
+      ],
+      "mitigation_plan": {
+        "mitigations": [
+          {
+            "threat_id": "S-1",
+            "control": "Впровадити обмеження кількості спроб введення SMS-коду та обмежити час його дії на рівні веб-застосунку.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "T-1",
+            "control": "Використовувати параметризовані запити та налаштувати права доступу користувача БД за принципом найменших привілеїв.",
+            "priority": "medium"
+          },
+          {
+            "threat_id": "R-1",
+            "control": "Налаштувати детальне логування всіх критичних дій користувачів із мітками часу у веб-застосунку.",
+            "priority": "medium"
+          },
+          {
+            "threat_id": "I-1",
+            "control": "Застосувати примусове шифрування трафіку за допомогою протоколу TLS для всіх вхідних потоків даних.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "D-1",
+            "control": "Впровадити механізми Rate Limiting та капчі для захисту від спаму запитів на відправку SMS на вході в застосунок.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "E-1",
+            "control": "Реалізувати сувору перевірку рольової моделі (RBAC) на серверній стороні для кожного запиту до API.",
+            "priority": "medium"
+          }
+        ]
+      }
+    }
+  },
+  "trace": [
+    {
+      "t": 4.95,
+      "author": "solo",
+      "node": "solo@1",
+      "route": null,
+      "text": "{\n  \"dfd\": {\n    \"elements\": [\n      {\n        \"id\": \"N1\",\n        \"name\": \"Пацієнт\",\n        \"kind\": \"external_entity\"\n      },\n      {\n        \"id\": \"N2\",\n        \"name\": \"Веб-застосунок\",\n        \"kind\": \"process\"\n      },\n      {\n        \"id\": \"N3\",\n        \"name\": \"База даних PostgreSQL\",\n     "
+    }
+  ],
+  "llm_calls": {
+    "solo": 1
+  },
+  "tokens": {
+    "solo": 2003
+  },
+  "seconds": 4.96
+}

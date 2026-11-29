@@ -1,0 +1,202 @@
+{
+  "state": {
+    "solo": {
+      "dfd": {
+        "elements": [
+          {
+            "id": "N1",
+            "name": "Студент",
+            "kind": "external_entity"
+          },
+          {
+            "id": "N2",
+            "name": "Веб-додаток",
+            "kind": "process"
+          },
+          {
+            "id": "N3",
+            "name": "Об'єктне сховище",
+            "kind": "data_store"
+          },
+          {
+            "id": "N4",
+            "name": "Викладач",
+            "kind": "external_entity"
+          },
+          {
+            "id": "N5",
+            "name": "Електронний журнал",
+            "kind": "data_store"
+          }
+        ],
+        "flows": [
+          {
+            "id": "F1",
+            "source": "N1",
+            "target": "N2",
+            "data": "ZIP-архів з лабораторною роботою",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F2",
+            "source": "N2",
+            "target": "N3",
+            "data": "Збереження файлу архіву",
+            "crosses_boundary": false
+          },
+          {
+            "id": "F3",
+            "source": "N4",
+            "target": "N2",
+            "data": "Запит на завантаження архіву та надсилання оцінки",
+            "crosses_boundary": true
+          },
+          {
+            "id": "F4",
+            "source": "N2",
+            "target": "N5",
+            "data": "Запис оцінки",
+            "crosses_boundary": false
+          }
+        ],
+        "trust_boundaries": [
+          "Інтернет / Веб-додаток"
+        ],
+        "assumptions": [
+          "Користувачі автентифікуються перед взаємодією з системою",
+          "Об'єктне сховище та електронний журнал знаходяться у захищеній внутрішній мережі"
+        ]
+      },
+      "findings": [
+        {
+          "category": "Spoofing",
+          "applicable": true,
+          "reason": "Зловмисник може намагатися видати себе за іншого студента чи викладача для отримання несанкціонованого доступу.",
+          "threats": [
+            {
+              "id": "S-1",
+              "category": "Spoofing",
+              "target": "F1",
+              "description": "Підробка сесії студента під час завантаження архіву."
+            }
+          ]
+        },
+        {
+          "category": "Tampering",
+          "applicable": true,
+          "reason": "Дані під час передачі через мережу або під час зберігання можуть бути модифіковані зловмисником.",
+          "threats": [
+            {
+              "id": "T-1",
+              "category": "Tampering",
+              "target": "F1",
+              "description": "Модифікація вмісту ZIP-архіву під час завантаження."
+            }
+          ]
+        },
+        {
+          "category": "Repudiation",
+          "applicable": true,
+          "reason": "Користувачі можуть заперечувати факт завантаження файлу або виставлення оцінки за відсутності належного логування.",
+          "threats": [
+            {
+              "id": "R-1",
+              "category": "Repudiation",
+              "target": "F3",
+              "description": "Викладач може заперечувати факт виставлення конкретної оцінки."
+            }
+          ]
+        },
+        {
+          "category": "Information Disclosure",
+          "applicable": true,
+          "reason": "Конфіденційні файли або оцінки можуть стати доступними стороннім особам через слабкий контроль доступу.",
+          "threats": [
+            {
+              "id": "I-1",
+              "category": "Information Disclosure",
+              "target": "N3",
+              "description": "Неавторизований доступ до завантажених архівів інших студентів."
+            }
+          ]
+        },
+        {
+          "category": "Denial of Service",
+          "applicable": true,
+          "reason": "Система може бути перевантажена великою кількістю запитів або завантаженням надзвичайно великих файлів.",
+          "threats": [
+            {
+              "id": "D-1",
+              "category": "Denial of Service",
+              "target": "F1",
+              "description": "Завантаження величезних архівованих файлів для вичерпання дискового простору."
+            }
+          ]
+        },
+        {
+          "category": "Elevation of Privilege",
+          "applicable": true,
+          "reason": "Звичайний студент може спробувати отримати права викладача для зміни оцінок.",
+          "threats": [
+            {
+              "id": "E-1",
+              "category": "Elevation of Privilege",
+              "target": "N2",
+              "description": "Використання вразливостей в логіці авторизації для отримання прав викладача."
+            }
+          ]
+        }
+      ],
+      "mitigation_plan": {
+        "mitigations": [
+          {
+            "threat_id": "S-1",
+            "control": "Впровадити надійну багатофакторну автентифікацію та перевірку JWT токенів на вхідному потоці F1.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "T-1",
+            "control": "Використовувати шифрування TLS для потоку F1 та перевіряти контрольну суму (хеш) файлів при завантаженні.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "R-1",
+            "control": "Зберігати детальні незмінні системні логи подій із мітками часу для кожної дії викладача.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "I-1",
+            "control": "Налаштувати суворі політики контролю доступу (IAM) та підписані URL-адреси (Presigned URLs) для об'єктного сховища.",
+            "priority": "medium"
+          },
+          {
+            "threat_id": "D-1",
+            "control": "Встановити жорсткі ліміти на максимальний розмір завантажуваного архіву на рівні веб-форми та веб-додатка.",
+            "priority": "high"
+          },
+          {
+            "threat_id": "E-1",
+            "control": "Застосувати перевірку ролей на сервері для кожного запиту, що стосується зміни або виставлення оцінок.",
+            "priority": "medium"
+          }
+        ]
+      }
+    }
+  },
+  "trace": [
+    {
+      "t": 5.19,
+      "author": "solo",
+      "node": "solo@1",
+      "route": null,
+      "text": "{\n  \"dfd\": {\n    \"elements\": [\n      {\n        \"id\": \"N1\",\n        \"name\": \"Студент\",\n        \"kind\": \"external_entity\"\n      },\n      {\n        \"id\": \"N2\",\n        \"name\": \"Веб-додаток\",\n        \"kind\": \"process\"\n      },\n      {\n        \"id\": \"N3\",\n        \"name\": \"Об'єктне сховище\",\n        \"kind"
+    }
+  ],
+  "llm_calls": {
+    "solo": 1
+  },
+  "tokens": {
+    "solo": 1996
+  },
+  "seconds": 5.19
+}
