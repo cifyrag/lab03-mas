@@ -1,0 +1,17 @@
+$ uv run pytest tests/unit --cov=app --cov-report=term-missing
+.........................                                                [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                  Stmts   Miss  Cover   Missing
+---------------------------------------------------
+app/__init__.py           2      0   100%
+app/agent.py             18      0   100%
+app/agents.py            13      0   100%
+app/baseline.py          19      0   100%
+app/fast_api_app.py      29     29     0%   15-77
+app/nodes.py            176      4    98%   22, 43, 232, 239
+app/schemas.py           41      0   100%
+---------------------------------------------------
+TOTAL                   298     33    89%
+25 passed in 2.10s

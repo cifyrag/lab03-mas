@@ -1,0 +1,11 @@
+id,system,elements,flows,dfd_issues,categories_considered,categories_applicable,threats,coverage_issues,plan_issues,rounds,stop_reason,llm_calls,tokens,seconds
+R1,team,4,5,0,6,6,10,0,0,1,approved,5,6979,16.66
+R1,solo,4,4,0,6,6,6,0,0,1,single call,1,2003,4.96
+R2,team,6,9,0,6,6,12,0,0,1,approved,5,8707,16.13
+R2,solo,5,4,0,6,6,6,0,0,1,single call,1,2153,8.31
+R3,team,5,7,0,6,6,11,0,0,1,approved,5,8246,15.59
+R3,solo,5,4,0,6,6,6,0,0,1,single call,1,1996,5.19
+R4,team,4,5,0,6,6,11,0,0,1,approved,5,7228,19.6
+R4,solo,5,4,0,6,6,6,0,0,1,single call,1,2006,7.49
+R5,team,5,8,0,6,6,9,0,0,1,approved,5,7677,18.23
+R5,solo,5,5,0,6,6,6,0,0,1,single call,1,1993,6.44

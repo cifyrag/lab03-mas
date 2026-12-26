@@ -1,0 +1,8 @@
+$ agents-cli lint
+  ▸ uv sync --dev --extra lint
+  ▸ uv run ruff check .
+All checks passed!
+  ▸ uv run ruff format . --check
+  ▸ uv run codespell
+  ▸ uv run ty check .
+All checks passed!

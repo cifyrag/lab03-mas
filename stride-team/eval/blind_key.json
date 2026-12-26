@@ -1,0 +1,42 @@
+{
+  "01.md": {
+    "id": "R1",
+    "system": "solo"
+  },
+  "02.md": {
+    "id": "R4",
+    "system": "solo"
+  },
+  "03.md": {
+    "id": "R2",
+    "system": "solo"
+  },
+  "04.md": {
+    "id": "R2",
+    "system": "team"
+  },
+  "05.md": {
+    "id": "R5",
+    "system": "solo"
+  },
+  "06.md": {
+    "id": "R3",
+    "system": "solo"
+  },
+  "07.md": {
+    "id": "R4",
+    "system": "team"
+  },
+  "08.md": {
+    "id": "R5",
+    "system": "team"
+  },
+  "09.md": {
+    "id": "R3",
+    "system": "team"
+  },
+  "10.md": {
+    "id": "R1",
+    "system": "team"
+  }
+}

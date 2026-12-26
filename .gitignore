@@ -1,0 +1,9 @@
+.DS_Store
+**/.DS_Store
+.env
+!.env.example
+.venv/
+runs/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

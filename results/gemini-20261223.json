@@ -1,0 +1,28 @@
+{
+  "build_workflow": {
+    "llm_calls": {
+      "dfd_builder": 1,
+      "finder_ide": 1,
+      "finder_str": 1,
+      "mitigation_planner": 1,
+      "security_lead": 1
+    },
+    "tokens": {
+      "dfd_builder": 786,
+      "finder_ide": 1147,
+      "finder_str": 1454,
+      "mitigation_planner": 1808,
+      "security_lead": 2091
+    },
+    "seconds": 31.19
+  },
+  "build_solo_agent": {
+    "llm_calls": {
+      "solo": 1
+    },
+    "tokens": {
+      "solo": 2135
+    },
+    "seconds": 14.83
+  }
+}
